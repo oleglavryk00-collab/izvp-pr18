@@ -1,9 +1,7 @@
 using System.Collections.Generic;
-using System.Net.Http;
-using System.Text.Json;
-using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using PostsViewer.Models;
 using PostsViewer.Services;
 
@@ -22,6 +20,7 @@ public partial class MainWindow : Window
     {
         LoadButton.IsEnabled = false;
         StatusText.Text = "Статус: Завантаження...";
+        StatusText.Foreground = Brushes.Black;
 
         try
         {
@@ -30,20 +29,17 @@ public partial class MainWindow : Window
             CountText.Text = "Отримано публікацій: " + posts.Count;
             StatusText.Text = "Статус: Дані успішно завантажено.";
         }
-        catch (HttpRequestException)
+        catch (ApiException ex)
         {
-            StatusText.Text = "Статус: Помилка завантаження. Не вдалося отримати дані з сервера.";
+            PostsListBox.ItemsSource = null;
+            CountText.Text = "Отримано публікацій: 0";
+            StatusText.Text = "Статус: " + ex.Message;
+            StatusText.Foreground = Brushes.Firebrick;
         }
-        catch (TaskCanceledException)
+        finally
         {
-            StatusText.Text = "Статус: Помилка завантаження. Сервер не відповідає.";
+            LoadButton.IsEnabled = true;
         }
-        catch (JsonException)
-        {
-            StatusText.Text = "Статус: Помилка завантаження. Сервер повернув некоректні дані.";
-        }
-
-        LoadButton.IsEnabled = true;
     }
 
     private void PostsListBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
